@@ -69,7 +69,7 @@ export async function streamChat(
       'Content-Type': 'application/json',
       ...(key ? { Authorization: `Bearer ${key}` } : {}),
     },
-    body: JSON.stringify({ model, messages, stream: true, temperature: 0.7 }),
+    body: JSON.stringify({ model, messages, stream: true, temperature: 0.7, max_tokens: 1500 }),
   });
 
   if (!upstream.ok || !upstream.body) {
