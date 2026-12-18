@@ -1,9 +1,12 @@
 import { summarizeChart, streamChat, SYSTEM_PROMPT } from '@/lib/ai/interpret';
+import { checkRateLimit } from '@/lib/ai/rate-limit';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
 
 export async function POST(req: Request) {
+  const limited = checkRateLimit(req);
+  if (limited) return limited;
   let body: any;
   try {
     body = await req.json();
