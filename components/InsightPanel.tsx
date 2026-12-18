@@ -318,7 +318,7 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
     } catch (e) {
       if (e instanceof Error && e.name === 'AbortError') return;
       const missing = e instanceof Error && e.message === 'api-missing';
-      setMessages(prev => [...prev, { role: 'assistant', content: missing ? '开源版不含 AI 解读接口（/api/interpret），需要你自己实现后才能用，详见 README「快速开始」。排盘本身不需要任何 API Key。' : '解读失败，请稍后重试。' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: '解读失败，请稍后重试。' }]);
     } finally {
       if (abortRef.current === controller) {
         setLoading(false);
@@ -351,6 +351,17 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
 
   const handleSend = () => {
     sendMessage(input);
+  };
+
+  const exportReport = () => {
+    const text = messages.filter(m => m.role === 'assistant' && m.content.trim()).map(m => m.content).join('\n\n---\n\n');
+    if (!text) { alert('还没有解读内容，先生成一篇再导出。'); return; }
+    const blob = new Blob(['# 紫微斗数解读报告\n\n' + text + '\n'], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '紫微解读报告.md';
+    a.click();
+    URL.revokeObjectURL(a.href);
   };
 
   return (
@@ -455,6 +466,13 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
               color: 'var(--t-text)',
             }}
           />
+          <button
+            onClick={exportReport}
+            className="px-3 py-2 rounded-lg text-[11px] font-medium transition-all"
+            style={{ background: 'transparent', border: '1px solid var(--t-border)', color: 'var(--t-faint)' }}
+          >
+            导出报告
+          </button>
           <button
             onClick={handleSend}
             disabled={loading || !input.trim()}
